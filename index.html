@@ -7,18 +7,16 @@
 <title>C.PKG Main</title>
 <meta name="color-scheme" content="light dark">
 <!-- ============================================================
-  APP_LINKS : 앱 주소 (관리자만 고칩니다)
+  APP_LINKS : 다른 앱으로 가는 주소 (Main 관리자만 고칩니다)
   - 메모장으로 이 파일을 열고 Ctrl+F 로 APP_LINKS 를 찾습니다.
-  - 아래 따옴표 " " 안의 주소만 바꾸고 저장합니다. 따옴표 · 쉼표 · 중괄호는 지우지 않습니다.
-  - 상대 주소(../GuideBook/index.html)나 전체 주소(사내 GitHub Pages 주소)를 쓸 수 있습니다.
-  - 이 블록이 깨지면 화면에 안내가 나오고 기본 주소를 씁니다.
+  - 한 줄에 "이름 = 주소" 하나. = 오른쪽 주소만 바꾸고 저장합니다. 따옴표 · 쉼표는 없어도 됩니다.
+  - 예) guide = ../GuideBook/   (GitHub Pages 의 전체 주소도 됩니다. 앞의 https:// 는 빠져도 됨)
+  - 주소를 비우거나 줄을 지우면 기본 주소를 씁니다. 바꾼 주소는 [설정] › 정보 에서 확인합니다.
 ============================================================= -->
-<script type="application/json" id="APP_LINKS">
-{
-  "guide": "https://rainb32.github.io/pgb-pre/",
-  "tour": "https://rainb32.github.io/cpkg-tour/",
-  "toolkit": "https://rainb32.github.io/tool/"
-}
+<script type="text/plain" id="APP_LINKS">
+guide   = https://rainb32.github.io/pgb-pre/
+tour    = https://rainb32.github.io/cpkg-tour/
+toolkit = https://rainb32.github.io/tool/
 </script>
 <!-- APP_LINKS 끝 (guide = Process Guide Book · tour = Line Tour · toolkit = Tool Kit) -->
 <style>
@@ -103,11 +101,17 @@ footer .wrap { padding-top: 12px; padding-bottom: 14px; }
 
 @media (max-width: 900px) { .apps { grid-template-columns: 1fr; } .card { min-height: 0; } .hero { padding-top: 26px; } .hero h1 { font-size: 24px; } .grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .tbtn .tx { display: none; } .mark { font-size: 12px; } }
+/* v1.0.2 설정: 관리자 모드 안 작은 제목, 맨 아래 버전 · 제작 한 줄 */
+.set #admBox > * { max-width: 860px; }
+.set h3 { font-size: 13.5px; margin: 18px 0 6px; color: var(--ink); }
+.set .about { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line); }
+.set input[type=password] { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.card .go { justify-content: flex-end; font-size: 18px; }
 
 </style>
 <script>
 (function () {
-  var shown = false, EXP = { n: 12016, c: 1024, h: 'bbc027a1c367849bd59791615c4e24fe76c7fd4ac7b40b39d063ea695ce4e4e3023e0c48893855eb8c58555436be5db3' };
+  var shown = false, EXP = { n: 20393, c: 1024, h: 'df363928d6e453a5988696ae4e0df6bac91c571293c1768e3ef05559e7f0bdf614fcf3655d676e6212dd63c6a910e7966f4ba9f8707f80230b8c42164c90635c12f402a0327587017bb2276f246bc14f' };
   function show(title, detail, extra) {
     if (shown) return; shown = true;
     var box = document.getElementById('bootMsg');
@@ -156,40 +160,139 @@ footer .wrap { padding-top: 12px; padding-bottom: 14px; }
 </div></nav>
 <main>
 <section class="wrap" id="vHome">
-<div class="hero"><h1>Conventional Package Engineering</h1><p>필요한 앱을 고르세요. 각 앱은 새 탭에서 열립니다.</p></div>
+<div class="hero"><h1>Conventional Package Engineering</h1></div>
 <div class="apps" id="apps"></div>
-<p class="hint" id="hint">앱이 열리지 않으면 관리자에게 알려 주세요. (관리자: index.html 을 메모장으로 열어 APP_LINKS 를 찾아 주소를 고칩니다.)</p>
+<p class="hint" id="hint" hidden></p>
 </section>
 <section class="wrap set" id="vSet" hidden>
 <div class="btns" style="margin:0 0 12px"><a class="tbtn" href="#/" id="backBtn">&#8592; 뒤로</a></div>
 <h1>Settings</h1>
-<p class="small">이 PC 브라우저에만 저장됩니다. 다른 앱(Guide Book · Line Tour · Tool Kit)의 설정은 바꾸지 않습니다.</p>
 <h2>1. 테마</h2>
 <div class="seg" id="themeSeg"><button type="button" class="tbtn" data-th="light">라이트</button><button type="button" class="tbtn" data-th="dark">다크</button><button type="button" class="tbtn" data-th="auto">시스템 따라</button></div>
-<h2>2. 표시 문구</h2>
-<p class="small">저장소에는 넣지 않고 이 PC 에만 저장합니다. 비우면 Guide Book 설정값(같은 PC)을 씁니다.</p>
+<h2>2. 관리자 모드</h2>
+<div id="admLock"><div class="btns"><input id="admPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="관리자 비밀번호" style="max-width:160px"><button type="button" class="tbtn" id="admGo">켜기</button><span class="small" id="admErr"></span></div></div>
+<div id="admBox" hidden>
+<div class="btns"><button type="button" class="tbtn" id="admOff">관리자 모드 끄기</button></div>
+<h3>2-1. 표시 문구</h3>
 <div class="grid">
 <label for="inMark">보안 표시 (붉은 글씨, 1단 맨 오른쪽)</label><input id="inMark">
 <label for="inOrg">소속 (2단 오른쪽)</label><input id="inOrg">
 <label for="inCredit">제작</label><input id="inCredit">
 </div>
-<h2>3. 사용 기록</h2>
-<p class="small">앱 단추를 누른 횟수만 남습니다. Guide Book · Tool Kit 과 같은 열이라 사내 GitHub 의 data/usage/ 에 모아 한 표로 볼 수 있습니다.</p>
+<h3>2-2. 사용 기록</h3>
 <table class="tbl" id="usage"></table>
 <div class="btns"><button type="button" class="tbtn" id="usageCsv">CSV 내려받기</button></div>
-<h2>4. 정보</h2>
-<p class="small" id="about"></p>
-<ul class="chg small" id="changes"></ul>
+<h3>2-3. 앱 주소 (index.html 위쪽 APP_LINKS)</h3>
+<table class="tbl" id="linksNow"></table>
+</div>
+<p class="small about" id="about"></p>
 </section>
 </main>
 <footer><div class="wrap" id="foot"></div></footer>
 <script data-main>
-window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide","en":"Process Guide Book","ko":"\uacf5\uc815 \uac1c\ubc1c \uac00\uc774\ub4dc\ubd81","url":"../GuideBook/index.html","desc":"\uacf5\uc815 \uc9c0\uc2dd \u00b7 \uc124\ube44 \u00b7 MTS Report \u00b7 \ubd88\ub7c9 \ubd84\uc11d \u00b7 SOP \u00b7 \ucc38\uace0\uc790\ub8cc"
+window.MAIN = {"ver":"1.0.2","built":"2026-12-22 22:46 KST","apps":[{"id":"guide","en":"Process Guide Book","ko":"\uacf5\uc815 \uac1c\ubc1c \uac00\uc774\ub4dc\ubd81","url":"../GuideBook/index.html","desc":"\uacf5\uc815 \uc9c0\uc2dd \u00b7 \uc124\ube44 \u00b7 MTS Report \u00b7 \ubd88\ub7c9 \ubd84\uc11d \u00b7 SOP \u00b7 \ucc38\uace0\uc790\ub8cc"
 ,"tags":["SBA","SS","MK","SMT","+9 \uacf5\uc815"]},{"id":"tour","en":"Line Tour","ko":"\ub77c\uc778 \ud22c\uc5b4","url":"../LineTour/index.html","desc":"C.PKG 13\uacf5\uc815 \ud750\ub984 \u00b7 2D / 3D \uc124\ube44 \uad6c\uc870\ub3c4","tags":["2D 13\uacf5\uc815","3D 4\uacf5\uc815"]},{"id":"toolkit","en"
 :"Tool Kit","ko":"\uc5c5\ubb34 \ub3c4\uad6c","url":"../ToolKit/index.html","desc":"\uacc4\uc0b0 \u00b7 \ub2e8\uc704 \ud658\uc0b0 \u00b7 \ud1b5\uacc4 \u00b7 \ub370\uc774\ud130 \ube44\uad50 \u00b7 \uc774\ubbf8\uc9c0 \uacc4\uce21","tags":["\uacc4\uc0b0","\ub370\uc774\ud130","\uc774\ubbf8\uc9c0"]}],"changes"
-:[{"ver":"1.0.1","date":"2026-12-21","items":["\uc571 \uc8fc\uc18c\ub97c \ud654\uba74 \uc124\uc815\uc5d0\uc11c \ube8c: \uc8fc\uc18c\ub294 index.html \uc704\ucabd APP_LINKS \ube14\ub85d(\uba54\ubaa8\uc7a5\uc73c\ub85c \uace0\uce68)\uc5d0\ub9cc","\uc124\uc815 \ubc88\ud638 \ub2e4\uc2dc \ub9e4\uae40: 1. \ud14c\ub9c8 \u00b7 2. \ud45c\uc2dc \ubb38\uad6c \u00b7 3. \uc0ac\uc6a9 \uae30\ub85d \u00b7 4. \uc815\ubcf4"
-]},{"ver":"1.0.0","date":"2026-12-21","items":["\uccab \ud310: \uc138 \uc571(Guide Book \u00b7 Line Tour \u00b7 Tool Kit)\uc73c\ub85c \uac00\ub294 \ub2e8\ucd94 3\uac1c, \uc0c8 \ud0ed\uc73c\ub85c \uc5f4\uae30","\uba38\ub9ac\uae00 1\ub2e8(C.PKG \ub85c\uace0 \u00b7 \uc571 \uc774\ub984 \u00b7 \uc124\uc815 \u00b7 \ubd89\uc740 \ubcf4\uc548 \ud45c\uc2dc) \u00b7 2\ub2e8(\uc18c\uc18d)\uc744 \uc138 \uc571\uacfc \uac19\uc740 \ubaa8\uc591\uc73c\ub85c"
-,"\uc124\uc815: \ud14c\ub9c8(\ub77c\uc774\ud2b8 \u00b7 \ub2e4\ud06c \u00b7 \uc2dc\uc2a4\ud15c), \uc571 \uc8fc\uc18c, \ud45c\uc2dc \ubb38\uad6c, \uc0ac\uc6a9 \uae30\ub85d CSV, \ubc84\uc804 \uc815\ubcf4"]}]};
+:[{"ver":"1.0.2","date":"2026-12-22","items":["APP_LINKS \ub97c \"\uc774\ub984 = \uc8fc\uc18c\" \ud55c \uc904\uc529\uc73c\ub85c: \ub530\uc634\ud45c \u00b7 \uc27c\ud45c\ub97c \ube7c\uba39\uc5b4\ub3c4 \uc77d\ud798, \ubabb \uc77d\uc740 \uc904\ub9cc \uae30\ubcf8 \uc8fc\uc18c","\uc548\ub0b4 \ubb38\uad6c \u00b7 \uce74\ub4dc\uc758 '\uc5f4\uae30' \u00b7 \uc8fc\uc18c \uae00\uc790 \uc9c0\uc6c0"
+,"\uc124\uc815 = 1. \ud14c\ub9c8 \u00b7 2. \uad00\ub9ac\uc790 \ubaa8\ub4dc(\ud45c\uc2dc \ubb38\uad6c \u00b7 \uc0ac\uc6a9 \uae30\ub85d \u00b7 \uc571 \uc8fc\uc18c \ud655\uc778), \uc544\ub798\uc5d0 \ubc84\uc804 \u00b7 \uc81c\uc791 \ud55c \uc904"]},{"ver":"1.0.1","date":"2026-12-21","items":["\uc571 \uc8fc\uc18c\ub97c \ud654\uba74 \uc124\uc815\uc5d0\uc11c \ube8c: \uc8fc\uc18c\ub294 index.html \uc704\ucabd APP_LINKS \ube14\ub85d(\uba54\ubaa8\uc7a5\uc73c\ub85c \uace0\uce68)\uc5d0\ub9cc"
+,"\uc124\uc815 \ubc88\ud638 \ub2e4\uc2dc \ub9e4\uae40: 1. \ud14c\ub9c8 \u00b7 2. \ud45c\uc2dc \ubb38\uad6c \u00b7 3. \uc0ac\uc6a9 \uae30\ub85d \u00b7 4. \uc815\ubcf4"]},{"ver":"1.0.0","date":"2026-12-21","items":["\uccab \ud310: \uc138 \uc571(Guide Book \u00b7 Line Tour \u00b7 Tool Kit)\uc73c\ub85c \uac00\ub294 \ub2e8\ucd94 3\uac1c, \uc0c8 \ud0ed\uc73c\ub85c \uc5f4\uae30"
+,"\uba38\ub9ac\uae00 1\ub2e8(C.PKG \ub85c\uace0 \u00b7 \uc571 \uc774\ub984 \u00b7 \uc124\uc815 \u00b7 \ubd89\uc740 \ubcf4\uc548 \ud45c\uc2dc) \u00b7 2\ub2e8(\uc18c\uc18d)\uc744 \uc138 \uc571\uacfc \uac19\uc740 \ubaa8\uc591\uc73c\ub85c","\uc124\uc815: \ud14c\ub9c8(\ub77c\uc774\ud2b8 \u00b7 \ub2e4\ud06c \u00b7 \uc2dc\uc2a4\ud15c), \uc571 \uc8fc\uc18c, \ud45c\uc2dc \ubb38\uad6c, \uc0ac\uc6a9 \uae30\ub85d CSV, \ubc84\uc804 \uc815\ubcf4"
+]}]};
+(function () {
+// SHA-256 (\ubb38\uc790\uc5f4 \u2192 16\uc9c4\uc218). file:// \uc5d0\uc11c\ub3c4 \uac19\uac8c \ub3d9\uc791\ud558\ub3c4\ub85d \uc9c1\uc811 \uad6c\ud604 (crypto.subtle \uc5d0 \uae30\ub300\uc9c0 \uc54a\uc74c).
+const K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function sha256(text) {
+  const msg = new TextEncoder().encode(String(text));
+  const len = msg.length, total = ((len + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(total);
+  buf.set(msg);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(total - 8, Math.floor(len / 0x20000000));
+  dv.setUint32(total - 4, (len << 3) >>> 0);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const W = new Uint32Array(64);
+  const rot = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const a = W[i - 15], b = W[i - 2];
+      W[i] = (W[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ (a >>> 3)) + W[i - 7] + (rot(b, 17) ^ rot(b, 19) ^ (b >>> 10))) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) >>> 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return Array.from(H, x => x.toString(16).padStart(8, '0')).join('');
+}
+
+window.PGB_SHA256 = sha256;
+})();
+// \uc571 \uc8fc\uc18c \ube14\ub85d (BK 2026-12-22): \uc138 \uc571(Main \u00b7 Line Tour \u00b7 Tool Kit) \uacf5\ud1b5.
+// index.html \uc704\ucabd <script type="text/plain" id="APP_LINKS"> \uc548\uc5d0 "\uc774\ub984 = \uc8fc\uc18c" \ub97c \ud55c \uc904\uc529 \uc801\ub294\ub2e4.
+// \uba54\ubaa8\uc7a5\uc5d0\uc11c \uace0\uce58\ub2e4 \ub530\uc634\ud45c \u00b7 \uc27c\ud45c \u00b7 \ucf5c\ub860\uc744 \ube7c\uba39\uac70\ub098 \ub354 \ub123\uc5b4\ub3c4 \uc77d\ud788\uac8c \ub108\uadf8\ub7fd\uac8c \uc77d\ub294\ub2e4 (\uc608\uc804 JSON \ubaa8\uc591\ub3c4 \uc77d\uc74c).
+// \uccab \ud654\uba74(index.html)\uc774 \uc77d\uc740 \uc8fc\uc18c\ub294 \uc774 PC \uc5d0 \ub0a8\uaca8 \ub450\uace0, \ube14\ub85d\uc774 \uc5c6\ub294 \ub2e4\ub978 \ud654\uba74(\uacf5\uc815 \ud654\uba74 \u00b7 \ub3c4\uad6c \ud654\uba74)\uc774 \uac19\uc774 \uc4f4\ub2e4.
+(function () {
+  function clean(v) {
+    var s = String(v || '').trim();
+    s = s.replace(/[,;]+\s*$/, '').trim();          // \ub05d \uc27c\ud45c
+    s = s.replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, '').trim(); // \uc55e\ub4a4 \ub530\uc634\ud45c (\ud55c\ucabd\ub9cc \uc788\uc5b4\ub3c4)
+    s = s.replace(/\\/g, '/');                          // \uc5ed\uc2ac\ub798\uc2dc \u2192 /
+    if (/^www\.|^[a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,}(\/|$)/i.test(s) && !/^[a-z]+:\/\//i.test(s)) s = 'https://' + s; // https:// \ube60\uc9d0
+    return s;
+  }
+  function parse(text) {
+    var out = {}, bad = [];
+    String(text || '').split(/\r?\n/).forEach(function (line, n) {
+      var t = line.trim();
+      if (!t || /^[{}\[\]]+,?$/.test(t) || /^(#|\/\/)/.test(t)) return;
+      var m = /^["'\u201c\u2018]?([A-Za-z][\w-]*)["'\u201d\u2019]?\s*(=|:(?!\/\/))\s*(.*)$/.exec(t);
+      if (!m) { bad.push(n + 1); return; }
+      var v = clean(m[3]);
+      if (v) out[m[1].toLowerCase()] = v; else bad.push(n + 1);
+    });
+    return { links: out, bad: bad };
+  }
+  /** \uc8fc\uc18c + \uadf8 \uc571 \uc548\uc758 \ud654\uba74(hash). \ud3f4\ub354 \uc8fc\uc18c\uba74 index.html \uc744 \ubd99\uc778\ub2e4 */
+  function join(base, hash) {
+    var u = String(base || '');
+    if (!/\.html?(\?|#|$)/i.test(u)) u = u.replace(/\/?$/, '/') + 'index.html';
+    return u + (hash || '');
+  }
+  /** key = \uc800\uc7a5 \ud0a4(\uc608: pgb.linetour.links). \ube14\ub85d\uc774 \uc788\uc73c\uba74 \uc77d\uc5b4\uc11c \uc800\uc7a5, \uc5c6\uc73c\uba74 \uc800\uc7a5\ub41c \uac12. defs = \ube4c\ub4dc \uae30\ubcf8\uac12 */
+  function read(key, defs) {
+    var el = document.getElementById('APP_LINKS'), got = null, res = { links: {}, bad: [], from: 'default' };
+    if (el) {
+      res = parse(el.textContent); res.from = 'file';
+      try { localStorage.setItem(key, JSON.stringify(res.links)); } catch (e) { /* \uc800\uc7a5 \ubd88\uac00 */ }
+    } else {
+      try { got = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { got = null; }
+      if (got && typeof got === 'object') { res.links = got; res.from = 'saved'; }
+    }
+    var all = {};
+    Object.keys(defs || {}).forEach(function (k) { all[k] = defs[k]; });
+    Object.keys(res.links).forEach(function (k) { all[k] = res.links[k]; });
+    res.all = all;
+    return res;
+  }
+  window.PGB_LINKS = { parse: parse, clean: clean, join: join, read: read };
+})();
+
+;
 // Main (C.PKG \uc2dc\uc791 \ud654\uba74): \uc138 \uc571\uc73c\ub85c \uac00\ub294 \ub2e8\ucd94 3\uac1c + \uc124\uc815. \uc571 \ucf54\ub4dc\ub294 \uc11e\uc9c0 \uc54a\uace0 \ub9c1\ud06c(\uc0c8 \ud0ed)\ub85c\ub9cc \uc787\ub294\ub2e4 (spec/62 2\uc7a5).
 (function () {
   var C = window.MAIN || {}, LS = window.localStorage;
@@ -211,9 +314,11 @@ window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide
     var b = get(K.brand) || {}, g = get('pgb.brand') || {};
     return { mark: b.mark || g.mark || '', org: b.org || g.org || '', credit: b.credit || g.credit || '' };
   }
-  // \uc571 \uc8fc\uc18c: HTML \ud30c\uc77c \uc704\ucabd\uc758 APP_LINKS \ube14\ub85d(\uba54\ubaa8\uc7a5\uc73c\ub85c \uace0\uce68). \ud654\uba74\uc5d0\uc11c\ub294 \ubc14\uafc0 \uc218 \uc5c6\ub2e4. \ube14\ub85d\uc774 \uc5c6\uac70\ub098 \uae68\uc9c0\uba74 \ube4c\ub4dc \ub54c \uae30\ubcf8\uac12
-  var LINKS = {}, linksBad = false;
-  try { var el = document.getElementById('APP_LINKS'); LINKS = JSON.parse(el ? el.textContent : '{}') || {}; } catch (e) { linksBad = true; }
+  // \uc571 \uc8fc\uc18c: HTML \ud30c\uc77c \uc704\ucabd\uc758 APP_LINKS \ube14\ub85d("\uc774\ub984 = \uc8fc\uc18c" \ud55c \uc904\uc529, \uba54\ubaa8\uc7a5\uc73c\ub85c \uace0\uce68). \ud654\uba74\uc5d0\uc11c\ub294 \ubc14\uafc0 \uc218 \uc5c6\ub2e4.
+  // \ub530\uc634\ud45c \u00b7 \uc27c\ud45c\ub97c \ube7c\uba39\uc5b4\ub3c4 \uc77d\ub294\ub2e4 (BK 2026-12-22: \ub530\uc634\ud45c \ud558\ub098 \ube60\uc838 \uc138 \uc8fc\uc18c\uac00 \ub2e4 \uae30\ubcf8\uac12\uc73c\ub85c \ub3cc\uc544\uac04 \uc77c). \ubabb \uc77d\uc740 \uc904\ub9cc \uae30\ubcf8\uac12
+  var DEF = {}; C.apps.forEach(function (a) { DEF[a.id] = a.url; });
+  var LR = window.PGB_LINKS ? window.PGB_LINKS.read('pgb.main.links', DEF) : { all: DEF, bad: [], links: {} };
+  var LINKS = LR.all, linksBad = LR.bad.length > 0;
   function urlOf(a) { var u = LINKS[a.id]; return typeof u === 'string' && u.trim() ? u.trim() : a.url; }
   try { LS.removeItem('pgb.main.apps'); } catch (e) { /* v1.0.0 \ud654\uba74 \uc124\uc815\uac12 \uc9c0\uc6c0 */ }
 
@@ -228,11 +333,17 @@ window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide
   }
   if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
 
+  // \uc544\ub798 \ud55c \uc904 (BK 2026-12-22): 'C.PKG Main v#.#.# \u00b7 \uc81c\uc791 \ubb38\uad6c'. \uc81c\uc791 \ubb38\uad6c\ub294 \uad00\ub9ac\uc790 \ubaa8\ub4dc \u203a \ud45c\uc2dc \ubb38\uad6c (\uc800\uc7a5\uc18c\uc5d0\ub294 \ub123\uc9c0 \uc54a\uc74c)
+  function about() { var c = brand().credit; return 'C.PKG Main v' + C.ver + (c ? ' \u00b7 ' + c : ''); }
+  // \uad00\ub9ac\uc790 \ubaa8\ub4dc (BK 2026-12-22): Guide Book \uacfc \uac19\uc740 \ube44\ubc00\ubc88\ud638. \uc800\uc7a5\uc18c\uc5d0\ub294 \ud574\uc2dc\ub9cc (sha256('pgb.admin:' + \ube44\ubc00\ubc88\ud638)). \uc2e4\uc218 \ubc29\uc9c0\uc6a9 \uc7a0\uae08
+  var PIN = '8154c0dc545bc8640b11056d51732511ef19f87172015d3f4e7a11540597947d', K_ADM = 'pgb.main.admin';
+  function admOn() { try { return sessionStorage.getItem(K_ADM) === '1'; } catch (e) { return false; } }
+  function setAdm(on) { try { if (on) sessionStorage.setItem(K_ADM, '1'); else sessionStorage.removeItem(K_ADM); } catch (e) { /* \ubb34\uc2dc */ } renderSettings(); }
   function renderBrand() {
     var b = brand();
     $('mark').textContent = b.mark; $('mark').hidden = !b.mark;
     $('org').textContent = b.org; $('org').hidden = !b.org;
-    $('foot').textContent = 'C.PKG Main v' + C.ver + ' \u00b7 Offline \u00b7 \uc678\ubd80 \uc5f0\uacb0 \uc5c6\uc74c' + (b.credit ? ' \u00b7 ' + b.credit : '');
+    $('foot').textContent = about();
   }
 
   function renderApps() {
@@ -241,7 +352,7 @@ window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide
         '<span class="ico">' + ICON[a.id] + '</span><span class="no">' + (i + 1) + '</span>' +
         '<h2 class="app-title">' + esc(a.en) + '</h2><span class="ko">' + esc(a.ko) + '</span>' +
         '<p class="desc">' + esc(a.desc) + '</p><span class="tags">' + a.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' +
-        '<span class="go">\uc5f4\uae30 &#8599;<small>' + esc(urlOf(a)) + '</small></span></a>';
+        '<span class="go" aria-hidden="true">&#8599;</span></a>';
     }).join('');
   }
 
@@ -272,8 +383,13 @@ window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide
       $(x[0]).value = b[x[1]] || ''; $(x[0]).placeholder = g[x[1]] || x[2];
     });
     renderUsage();
-    $('about').textContent = 'C.PKG Main v' + C.ver + ' \u00b7 \ube4c\ub4dc ' + C.built + (brand().credit ? ' \u00b7 ' + brand().credit : '');
-    $('changes').innerHTML = C.changes.map(function (c) { return '<li><b>v' + esc(c.ver) + '</b> (' + esc(c.date) + ') ' + c.items.map(esc).join(' \u00b7 ') + '</li>'; }).join('');
+    $('linksNow').innerHTML = '<tr><th>\uc571</th><th>\uc9c0\uae08 \uc4f0\ub294 \uc8fc\uc18c</th><th>\uc77d\uc740 \uacf3</th></tr>' + C.apps.map(function (a) {
+      return '<tr><td>' + esc(a.id + ' \u00b7 ' + a.en) + '</td><td><code>' + esc(urlOf(a)) + '</code></td><td>' + (LR.links[a.id] ? 'APP_LINKS' : '\uae30\ubcf8 \uc8fc\uc18c') + '</td></tr>';
+    }).join('');
+    var on = admOn();
+    $('admLock').hidden = on; $('admBox').hidden = !on; $('admErr').textContent = ''; $('admPin').value = '';
+    $('about').textContent = about();
+    $('about').title = '\ube4c\ub4dc ' + C.built;
   }
 
   // \ud654\uba74 \uc774\ub3d9\uc740 \uc8fc\uc18c \ud574\uc2dc\uc5d0 \ub0a8\uae34\ub2e4: #/ = \uccab \ud654\uba74, #/settings = \uc124\uc815
@@ -307,9 +423,19 @@ window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide
     }
   });
   $('usageCsv').addEventListener('click', usageCsv);
+  function tryPin() {
+    var v = $('admPin').value.trim();
+    if (window.PGB_SHA256 && window.PGB_SHA256('pgb.admin:' + v) === PIN) setAdm(true);
+    else { $('admErr').textContent = '\ube44\ubc00\ubc88\ud638\uac00 \ub9de\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.'; $('admPin').select(); }
+  }
+  $('admGo').addEventListener('click', tryPin);
+  $('admPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryPin(); });
+  $('admOff').addEventListener('click', function () { setAdm(false); });
 
   applyTheme(); renderBrand();
-  if (linksBad) $('hint').textContent = 'APP_LINKS \ube14\ub85d\uc744 \uc77d\uc9c0 \ubabb\ud574 \uae30\ubcf8 \uc8fc\uc18c\ub97c \uc501\ub2c8\ub2e4. index.html \uc758 APP_LINKS \ub530\uc634\ud45c \u00b7 \uc27c\ud45c\ub97c \ud655\uc778\ud574 \uc8fc\uc138\uc694.';
+  if (linksBad) $('hint').hidden = false;
+  if (linksBad) $('hint').textContent = 'APP_LINKS \ube14\ub85d\uc758 ' + LR.bad.join(' \u00b7 ') + '\ubc88\uc9f8 \uc904\uc744 \uc77d\uc9c0 \ubabb\ud574 \uadf8 \uc904\uc740 \uae30\ubcf8 \uc8fc\uc18c\ub97c \uc501\ub2c8\ub2e4. "\uc774\ub984 = \uc8fc\uc18c" \ubaa8\uc591\uc778\uc9c0 \ud655\uc778\ud574 \uc8fc\uc138\uc694.'
+;
   var u = get(K.usage) || {}, h = u.home || [0, '']; u.home = [h[0] + 1, today()]; put(K.usage, u);
   route();
   window.__mainReady = Date.now();
