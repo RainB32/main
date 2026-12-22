@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>C.PKG Main</title>
+<meta name="color-scheme" content="light dark">
+<!-- ============================================================
+  APP_LINKS : 앱 주소 (관리자만 고칩니다)
+  - 메모장으로 이 파일을 열고 Ctrl+F 로 APP_LINKS 를 찾습니다.
+  - 아래 따옴표 " " 안의 주소만 바꾸고 저장합니다. 따옴표 · 쉼표 · 중괄호는 지우지 않습니다.
+  - 상대 주소(../GuideBook/index.html)나 전체 주소(사내 GitHub Pages 주소)를 쓸 수 있습니다.
+  - 이 블록이 깨지면 화면에 안내가 나오고 기본 주소를 씁니다.
+============================================================= -->
+<script type="application/json" id="APP_LINKS">
+{
+  "guide": "../GuideBook/index.html",
+  "tour": "../LineTour/index.html",
+  "toolkit": "../ToolKit/index.html"
+}
+</script>
+<!-- APP_LINKS 끝 (guide = Process Guide Book · tour = Line Tour · toolkit = Tool Kit) -->
+<style>
+/* Main (C.PKG 시작 화면) · 머리글 1단 · 2단은 세 앱 공통 규칙(spec/62 1장)과 같은 모양 */
+:root { --bg: #f5f6f8; --surface: #ffffff; --ink: #1d2430; --muted: #5d6676; --line: #dde1e7; --accent: #2563eb;
+  --accent-soft: #e8efff; --logo-ink: #ffffff; --logo-bg: #2563eb; --mark: #d32f2f; --shadow: 0 1px 2px rgba(16,24,40,.05);
+  --c1: #2563eb; --c2: #0f9d8a; --c3: #c2410c;
+  font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0e141b; --surface: #151d27; --ink: #e6edf3; --muted: #9aa6b4; --line: #283342; --accent: #3fd6ff;
+  --accent-soft: #10283a; --logo-ink: #04121c; --logo-bg: #3fd6ff; --mark: #ff7b72; --shadow: none;
+  --c1: #5b9bff; --c2: #34d1b6; --c3: #ff9b5e; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-size: 14px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* 1단 */
+.top1 { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top1 .wrap { display: flex; align-items: center; gap: 8px; min-height: 52px; }
+.brand { display: inline-flex; align-items: center; text-decoration: none; margin-right: auto; }
+.logo { display: inline-block; font-weight: 800; font-size: 12px; letter-spacing: .5px; line-height: 1.2;
+  color: var(--logo-ink); background: var(--logo-bg); border-radius: 7px; padding: 4px 8px; margin-right: 9px; }
+.app-name { font-size: 17px; font-weight: 750; letter-spacing: -.02em; color: var(--ink); }
+.tbtn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; border: 1px solid var(--line); border-radius: 8px;
+  padding: 5px 11px; font-size: 13px; font-weight: 500; line-height: 1.2; background: var(--surface); color: var(--ink);
+  cursor: pointer; text-decoration: none; white-space: nowrap; }
+.tbtn:hover { border-color: var(--accent); }
+.tbtn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.mark { color: var(--mark); font-weight: 700; font-size: 13px; white-space: nowrap; margin-left: 6px; }
+[hidden] { display: none !important; }
+
+/* 2단 */
+.top2 { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top2 .wrap { display: flex; align-items: center; gap: 6px; min-height: 38px; font-size: 13px; }
+.crumb { color: var(--muted); margin-right: auto; }
+.crumb b { color: var(--ink); font-weight: 600; }
+.org { color: var(--muted); white-space: nowrap; }
+
+/* 첫 화면 */
+main { flex: 1; }
+.hero { padding: 44px 0 10px; }
+.hero h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; line-height: 1.25; }
+.hero p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 26px 0 10px; }
+.card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px 20px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow);
+  transition: border-color .12s, transform .12s; min-height: 250px; }
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 14px 14px 0 0; background: var(--cc); }
+.card:hover, .card:focus-visible { border-color: var(--cc); transform: translateY(-2px); outline: none; }
+.card .ico { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; color: var(--cc);
+  background: color-mix(in srgb, var(--cc) 12%, transparent); }
+.card .ico svg { width: 30px; height: 30px; }
+.card .no { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .4px; }
+.card h2 { margin: -6px 0 0; font-size: 21px; letter-spacing: -.02em; }
+.card .ko { color: var(--muted); font-size: 13px; margin-top: -8px; }
+.card .desc { margin: 0; color: var(--ink); font-size: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tags span { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.card .go { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--cc); }
+.card .go small { color: var(--muted); font-weight: 400; font-size: 11.5px; font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.c1 { --cc: var(--c1); } .c2 { --cc: var(--c2); } .c3 { --cc: var(--c3); }
+.hint { color: var(--muted); font-size: 12.5px; margin: 6px 0 30px; }
+
+/* 설정 */
+.set { padding-top: 26px; padding-bottom: 40px; }
+.set > * { max-width: 860px; }
+.tbtn svg { width: 15px; height: 15px; }
+.set h1 { font-size: 22px; margin: 0 0 4px; }
+.set h2 { font-size: 15px; margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.set .small { color: var(--muted); font-size: 12.5px; margin: 0 0 8px; }
+.grid { display: grid; grid-template-columns: 170px 1fr; gap: 7px 12px; align-items: center; }
+.grid input { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); width: 100%; }
+.seg { display: inline-flex; gap: 6px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 0; }
+table.tbl { border-collapse: collapse; font-size: 13px; }
+.tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 4px 12px 4px 0; text-align: left; }
+.chg li { margin: 2px 0; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+footer .wrap { padding-top: 12px; padding-bottom: 14px; }
+
+@media (max-width: 900px) { .apps { grid-template-columns: 1fr; } .card { min-height: 0; } .hero { padding-top: 26px; } .hero h1 { font-size: 24px; } .grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .tbtn .tx { display: none; } .mark { font-size: 12px; } }
+
+</style>
+<script>
+(function () {
+  var shown = false, EXP = { n: 12016, c: 1024, h: 'bbc027a1c367849bd59791615c4e24fe76c7fd4ac7b40b39d063ea695ce4e4e3023e0c48893855eb8c58555436be5db3' };
+  function show(title, detail, extra) {
+    if (shown) return; shown = true;
+    var box = document.getElementById('bootMsg');
+    if (!box) { box = document.createElement('div'); box.id = 'bootMsg'; document.body.appendChild(box); }
+    box.className = 'bootmsg err'; box.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = title; box.appendChild(b);
+    var sp = document.createElement('span'); sp.textContent = detail; box.appendChild(sp);
+    if (extra) { var sx = document.createElement('span'); sx.textContent = extra; box.appendChild(sx); }
+    var c = document.createElement('code'); c.textContent = navigator.userAgent; box.appendChild(c);
+  }
+  function fnv(s, a, b) { var h = 0x811c9dc5; for (var i = a; i < b; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return ('0000000' + h.toString(16)).slice(-8); }
+  function integrity() {
+    var el = document.querySelector('script[data-main]');
+    if (!el) return '\ud30c\uc77c \uc810\uac80: \uc571 \uc2a4\ud06c\ub9bd\ud2b8\uac00 \ud30c\uc77c\uc5d0\uc11c \uc0ac\ub77c\uc84c\uc2b5\ub2c8\ub2e4 (\ubcf4\uc548 \ud504\ub85c\uadf8\ub7a8\uc774 \uc81c\uac70\ud588\uc744 \uc218 \uc788\uc74c).';
+    var s = el.text.replace(/^\n/, '').replace(/\n$/, ''), n = s.length, k = Math.ceil(EXP.n / EXP.c); // page()\uac00 \uc55e\ub4a4\uc5d0 \ub123\ub294 \uc904\ubc14\uafc8 \uc81c\uc678
+    for (var j = 0; j < k; j++) {
+      var a = j * EXP.c, b = Math.min(n, a + EXP.c);
+      if (a >= n || fnv(s, a, b) !== EXP.h.substr(j * 8, 8)) {
+        return '\ud30c\uc77c \uc810\uac80: \ud30c\uc77c\uc774 \uc62e\uaca8\uc9c0\ub294 \ub3c4\uc911 \ubc14\ub00c\uc5c8\uc2b5\ub2c8\ub2e4. \ucc98\uc74c \ub2ec\ub77c\uc9c4 \uacf3\uc740 ' + (a + 1) + '~' + (a + EXP.c) + '\ubc88\uc9f8 \uae00\uc790\uc785\ub2c8\ub2e4. \uc6d0\ubcf8 \ud30c\uc77c\uc744 \ub2e4\uc2dc \uc62e\uaca8 \uc8fc\uc138\uc694.';
+      }
+    }
+    return n === EXP.n ? '\ud30c\uc77c \uc810\uac80: \uc571 \uc2a4\ud06c\ub9bd\ud2b8\ub294 \uc6d0\ubcf8\uacfc \uac19\uc2b5\ub2c8\ub2e4 (\ube0c\ub77c\uc6b0\uc800 \ubb38\uc81c\uc77c \uc218 \uc788\uc74c).' : '\ud30c\uc77c \uc810\uac80: \uc571 \uc2a4\ud06c\ub9bd\ud2b8 \uae38\uc774\uac00 \ub2e4\ub985\ub2c8\ub2e4 (\uc6d0\ubcf8 ' + EXP.n + '\uc790, \uc9c0\uae08 ' + n + '\uc790).';
+  }
+  window.addEventListener('error', function (ev) {
+    var t = window['__mainReady']; if (t && Date.now() - t > 5000) return;
+    var ix = ''; try { ix = integrity(); } catch (e) {}
+    show('\uc571 \uc2e4\ud589 \uc911 \uc624\ub958\uac00 \ub0ac\uc2b5\ub2c8\ub2e4', String(ev.message || ev) + (ev.lineno ? ' (line ' + ev.lineno + ':' + ev.colno + ')' : '') + ' \u00b7 \uc774 \ud654\uba74\uc744 \ucea1\ucc98\ud574 \ubcf4\ub0b4 \uc8fc\uc138\uc694.', ix);
+  });
+  window.addEventListener('load', function () {
+    setTimeout(function () { if (window['__mainReady'] || shown) return; var ix = ''; try { ix = integrity(); } catch (e) {} show('\uc571\uc774 \uc2dc\uc791\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4', '\uc571 \uc2a4\ud06c\ub9bd\ud2b8\uac00 \uc2e4\ud589\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4. Chrome \ub610\ub294 Edge \ucd5c\uc2e0 \ubc84\uc804\uc73c\ub85c \uc5f4\uc5b4 \uc8fc\uc138\uc694.', ix); }, 2500);
+  });
+  if (document.documentMode) document.addEventListener('DOMContentLoaded', function () { show('Internet Explorer\uc5d0\uc11c\ub294 \uc5f4 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4', 'Chrome \ub610\ub294 Edge(\ucd5c\uc2e0)\ub85c \uc5f4\uc5b4 \uc8fc\uc138\uc694.'); });
+})();
+</script>
+</head>
+<body>
+<header class="top1"><div class="wrap">
+<a class="brand" href="#/" id="homeLink" title="Main 첫 화면"><span class="logo">C.PKG</span><span class="app-name">Main</span></a>
+<button type="button" class="tbtn" id="themeBtn" title="테마 바꾸기 (라이트 · 다크)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg><span class="tx" id="themeTx">테마</span></button>
+<a class="tbtn" href="#/settings" id="setBtn" title="설정"><span aria-hidden="true">&#9881;</span><span class="tx">설정</span></a>
+<span class="mark" id="mark" hidden></span>
+</div></header>
+<nav class="top2"><div class="wrap">
+<span class="crumb" id="crumb"><b>Home</b></span>
+<span class="org" id="org" hidden></span>
+</div></nav>
+<main>
+<section class="wrap" id="vHome">
+<div class="hero"><h1>Conventional Package Engineering</h1><p>필요한 앱을 고르세요. 각 앱은 새 탭에서 열립니다.</p></div>
+<div class="apps" id="apps"></div>
+<p class="hint" id="hint">앱이 열리지 않으면 관리자에게 알려 주세요. (관리자: index.html 을 메모장으로 열어 APP_LINKS 를 찾아 주소를 고칩니다.)</p>
+</section>
+<section class="wrap set" id="vSet" hidden>
+<div class="btns" style="margin:0 0 12px"><a class="tbtn" href="#/" id="backBtn">&#8592; 뒤로</a></div>
+<h1>Settings</h1>
+<p class="small">이 PC 브라우저에만 저장됩니다. 다른 앱(Guide Book · Line Tour · Tool Kit)의 설정은 바꾸지 않습니다.</p>
+<h2>1. 테마</h2>
+<div class="seg" id="themeSeg"><button type="button" class="tbtn" data-th="light">라이트</button><button type="button" class="tbtn" data-th="dark">다크</button><button type="button" class="tbtn" data-th="auto">시스템 따라</button></div>
+<h2>2. 표시 문구</h2>
+<p class="small">저장소에는 넣지 않고 이 PC 에만 저장합니다. 비우면 Guide Book 설정값(같은 PC)을 씁니다.</p>
+<div class="grid">
+<label for="inMark">보안 표시 (붉은 글씨, 1단 맨 오른쪽)</label><input id="inMark">
+<label for="inOrg">소속 (2단 오른쪽)</label><input id="inOrg">
+<label for="inCredit">제작</label><input id="inCredit">
+</div>
+<h2>3. 사용 기록</h2>
+<p class="small">앱 단추를 누른 횟수만 남습니다. Guide Book · Tool Kit 과 같은 열이라 사내 GitHub 의 data/usage/ 에 모아 한 표로 볼 수 있습니다.</p>
+<table class="tbl" id="usage"></table>
+<div class="btns"><button type="button" class="tbtn" id="usageCsv">CSV 내려받기</button></div>
+<h2>4. 정보</h2>
+<p class="small" id="about"></p>
+<ul class="chg small" id="changes"></ul>
+</section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script data-main>
+window.MAIN = {"ver":"1.0.1","built":"2026-12-21 16:56 KST","apps":[{"id":"guide","en":"Process Guide Book","ko":"\uacf5\uc815 \uac1c\ubc1c \uac00\uc774\ub4dc\ubd81","url":"../GuideBook/index.html","desc":"\uacf5\uc815 \uc9c0\uc2dd \u00b7 \uc124\ube44 \u00b7 MTS Report \u00b7 \ubd88\ub7c9 \ubd84\uc11d \u00b7 SOP \u00b7 \ucc38\uace0\uc790\ub8cc"
+,"tags":["SBA","SS","MK","SMT","+9 \uacf5\uc815"]},{"id":"tour","en":"Line Tour","ko":"\ub77c\uc778 \ud22c\uc5b4","url":"../LineTour/index.html","desc":"C.PKG 13\uacf5\uc815 \ud750\ub984 \u00b7 2D / 3D \uc124\ube44 \uad6c\uc870\ub3c4","tags":["2D 13\uacf5\uc815","3D 4\uacf5\uc815"]},{"id":"toolkit","en"
+:"Tool Kit","ko":"\uc5c5\ubb34 \ub3c4\uad6c","url":"../ToolKit/index.html","desc":"\uacc4\uc0b0 \u00b7 \ub2e8\uc704 \ud658\uc0b0 \u00b7 \ud1b5\uacc4 \u00b7 \ub370\uc774\ud130 \ube44\uad50 \u00b7 \uc774\ubbf8\uc9c0 \uacc4\uce21","tags":["\uacc4\uc0b0","\ub370\uc774\ud130","\uc774\ubbf8\uc9c0"]}],"changes"
+:[{"ver":"1.0.1","date":"2026-12-21","items":["\uc571 \uc8fc\uc18c\ub97c \ud654\uba74 \uc124\uc815\uc5d0\uc11c \ube8c: \uc8fc\uc18c\ub294 index.html \uc704\ucabd APP_LINKS \ube14\ub85d(\uba54\ubaa8\uc7a5\uc73c\ub85c \uace0\uce68)\uc5d0\ub9cc","\uc124\uc815 \ubc88\ud638 \ub2e4\uc2dc \ub9e4\uae40: 1. \ud14c\ub9c8 \u00b7 2. \ud45c\uc2dc \ubb38\uad6c \u00b7 3. \uc0ac\uc6a9 \uae30\ub85d \u00b7 4. \uc815\ubcf4"
+]},{"ver":"1.0.0","date":"2026-12-21","items":["\uccab \ud310: \uc138 \uc571(Guide Book \u00b7 Line Tour \u00b7 Tool Kit)\uc73c\ub85c \uac00\ub294 \ub2e8\ucd94 3\uac1c, \uc0c8 \ud0ed\uc73c\ub85c \uc5f4\uae30","\uba38\ub9ac\uae00 1\ub2e8(C.PKG \ub85c\uace0 \u00b7 \uc571 \uc774\ub984 \u00b7 \uc124\uc815 \u00b7 \ubd89\uc740 \ubcf4\uc548 \ud45c\uc2dc) \u00b7 2\ub2e8(\uc18c\uc18d)\uc744 \uc138 \uc571\uacfc \uac19\uc740 \ubaa8\uc591\uc73c\ub85c"
+,"\uc124\uc815: \ud14c\ub9c8(\ub77c\uc774\ud2b8 \u00b7 \ub2e4\ud06c \u00b7 \uc2dc\uc2a4\ud15c), \uc571 \uc8fc\uc18c, \ud45c\uc2dc \ubb38\uad6c, \uc0ac\uc6a9 \uae30\ub85d CSV, \ubc84\uc804 \uc815\ubcf4"]}]};
+// Main (C.PKG \uc2dc\uc791 \ud654\uba74): \uc138 \uc571\uc73c\ub85c \uac00\ub294 \ub2e8\ucd94 3\uac1c + \uc124\uc815. \uc571 \ucf54\ub4dc\ub294 \uc11e\uc9c0 \uc54a\uace0 \ub9c1\ud06c(\uc0c8 \ud0ed)\ub85c\ub9cc \uc787\ub294\ub2e4 (spec/62 2\uc7a5).
+(function () {
+  var C = window.MAIN || {}, LS = window.localStorage;
+  function get(k) { try { return JSON.parse(LS.getItem(k) || 'null'); } catch (e) { return null; } }
+  function put(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) { /* \ubb34\uc2dc */ } }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var K = { theme: 'pgb.main.theme', brand: 'pgb.main.brand', usage: 'pgb.main.usage' };
+  var ICON = {
+    guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7M8.5 11h5"/></svg>',
+    tour: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="5" height="5" rx="1.2"/><rect x="9.5" y="15" width="5" height="5" rx="1.2"/><rect x="16.5" y="4" width="5" height="5" rx="1.2"/><path d="M5 9v3.5a2.5 2.5 0 0 0 2.5 2.5h2M14.5 17.5h2a2.5 2.5 0 0 0 2.5-2.5V9"/></svg>'
+,
+    toolkit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.6 17.1a1.9 1.9 0 0 0 2.7 2.7l5.7-5.7a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>'
+  };
+
+  // \ud45c\uc2dc \ubb38\uad6c: Main \uc124\uc815 > \uc5c6\uc73c\uba74 Guide Book \uc124\uc815(pgb.brand, \uac19\uc740 PC). \uc800\uc7a5\uc18c\uc5d0\ub294 \uc2e4\uc81c \ubb38\uad6c \uc5c6\uc74c
+  function brand() {
+    var b = get(K.brand) || {}, g = get('pgb.brand') || {};
+    return { mark: b.mark || g.mark || '', org: b.org || g.org || '', credit: b.credit || g.credit || '' };
+  }
+  // \uc571 \uc8fc\uc18c: HTML \ud30c\uc77c \uc704\ucabd\uc758 APP_LINKS \ube14\ub85d(\uba54\ubaa8\uc7a5\uc73c\ub85c \uace0\uce68). \ud654\uba74\uc5d0\uc11c\ub294 \ubc14\uafc0 \uc218 \uc5c6\ub2e4. \ube14\ub85d\uc774 \uc5c6\uac70\ub098 \uae68\uc9c0\uba74 \ube4c\ub4dc \ub54c \uae30\ubcf8\uac12
+  var LINKS = {}, linksBad = false;
+  try { var el = document.getElementById('APP_LINKS'); LINKS = JSON.parse(el ? el.textContent : '{}') || {}; } catch (e) { linksBad = true; }
+  function urlOf(a) { var u = LINKS[a.id]; return typeof u === 'string' && u.trim() ? u.trim() : a.url; }
+  try { LS.removeItem('pgb.main.apps'); } catch (e) { /* v1.0.0 \ud654\uba74 \uc124\uc815\uac12 \uc9c0\uc6c0 */ }
+
+  // \ud14c\ub9c8: light \u00b7 dark \u00b7 auto(\uc2dc\uc2a4\ud15c)
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function themePref() { var t = get(K.theme); return t === 'dark' || t === 'light' || t === 'auto' ? t : 'light'; }
+  function applyTheme() {
+    var p = themePref(), t = p === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : p;
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeTx').textContent = t === 'dark' ? '\ub2e4\ud06c' : '\ub77c\uc774\ud2b8';
+    Array.prototype.forEach.call(document.querySelectorAll('#themeSeg [data-th]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-th') === p)); });
+  }
+  if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+
+  function renderBrand() {
+    var b = brand();
+    $('mark').textContent = b.mark; $('mark').hidden = !b.mark;
+    $('org').textContent = b.org; $('org').hidden = !b.org;
+    $('foot').textContent = 'C.PKG Main v' + C.ver + ' \u00b7 Offline \u00b7 \uc678\ubd80 \uc5f0\uacb0 \uc5c6\uc74c' + (b.credit ? ' \u00b7 ' + b.credit : '');
+  }
+
+  function renderApps() {
+    $('apps').innerHTML = C.apps.map(function (a, i) {
+      return '<a class="card c' + (i + 1) + '" id="app-' + a.id + '" data-app="' + a.id + '" href="' + esc(urlOf(a)) + '" target="_blank" rel="noopener">' +
+        '<span class="ico">' + ICON[a.id] + '</span><span class="no">' + (i + 1) + '</span>' +
+        '<h2 class="app-title">' + esc(a.en) + '</h2><span class="ko">' + esc(a.ko) + '</span>' +
+        '<p class="desc">' + esc(a.desc) + '</p><span class="tags">' + a.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</span>' +
+        '<span class="go">\uc5f4\uae30 &#8599;<small>' + esc(urlOf(a)) + '</small></span></a>';
+    }).join('');
+  }
+
+  // \uc0ac\uc6a9 \uae30\ub85d (spec/62 4\uc7a5): \uc571\ubcc4 \ub204\ub978 \ud69f\uc218 \u00b7 \ub9c8\uc9c0\ub9c9 \ub0a0\uc9dc\ub9cc
+  function count(id) { var u = get(K.usage) || {}, v = u[id] || [0, '']; u[id] = [v[0] + 1, today()]; put(K.usage, u); }
+  function nameOf(id) { var n = id === 'home' ? 'Main' : id; C.apps.forEach(function (a) { if (a.id === id) n = a.en; }); return n; }
+  function renderUsage() {
+    var u = get(K.usage) || {}, ks = Object.keys(u).sort(function (a, b) { return u[b][0] - u[a][0]; });
+    $('usage').innerHTML = '<tr><th>\ud654\uba74 \u00b7 \uc571</th><th>\ud69f\uc218</th><th>\ub9c8\uc9c0\ub9c9</th></tr>' + (ks.length ? ks.map(function (k) {
+      return '<tr><td>' + esc(nameOf(k)) + '</td><td>' + u[k][0] + '</td><td>' + esc(u[k][1]) + '</td></tr>';
+    }).join('') : '<tr><td colspan="3">\uc544\uc9c1 \uae30\ub85d\uc774 \uc5c6\uc2b5\ub2c8\ub2e4.</td></tr>');
+  }
+  function csvCell(v) { var s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function usageCsv() {
+    var u = get(K.usage) || {}, id = (get('pgb.user') || {}).id || '';
+    var rows = [['\uc885\ub958', '\uc571', '\ud654\uba74', '\ud69f\uc218', '\ub9c8\uc9c0\ub9c9 \ub0a0\uc9dc', '\uc81c\ubaa9', '\ub0b4\uc6a9', '\uc0ac\ub0b4 ID', '\uc571 \ubc84\uc804']];
+    Object.keys(u).forEach(function (k) { rows.push(['\uc0ac\uc6a9', 'Main', nameOf(k), u[k][0], u[k][1], '', '', id, C.ver]); });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'usage_main_' + (id || 'me') + '_' + today().replace(/-/g, '') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  function renderSettings() {
+    var b = get(K.brand) || {}, g = get('pgb.brand') || {};
+    [['inMark', 'mark', '\uc608: \ubcf4\uc548 \ub4f1\uae09 \ubb38\uad6c'], ['inOrg', 'org', '\uc608: \uc18c\uc18d \uc774\ub984'], ['inCredit', 'credit', '\uc608: \uc81c\uc791: \uc774\ub984 (\uc0ac\ub0b4 ID)']].forEach(function (x) {
+      $(x[0]).value = b[x[1]] || ''; $(x[0]).placeholder = g[x[1]] || x[2];
+    });
+    renderUsage();
+    $('about').textContent = 'C.PKG Main v' + C.ver + ' \u00b7 \ube4c\ub4dc ' + C.built + (brand().credit ? ' \u00b7 ' + brand().credit : '');
+    $('changes').innerHTML = C.changes.map(function (c) { return '<li><b>v' + esc(c.ver) + '</b> (' + esc(c.date) + ') ' + c.items.map(esc).join(' \u00b7 ') + '</li>'; }).join('');
+  }
+
+  // \ud654\uba74 \uc774\ub3d9\uc740 \uc8fc\uc18c \ud574\uc2dc\uc5d0 \ub0a8\uae34\ub2e4: #/ = \uccab \ud654\uba74, #/settings = \uc124\uc815
+  function route() {
+    var set = /^#\/settings/.test(location.hash);
+    $('vHome').hidden = set; $('vSet').hidden = !set;
+    $('setBtn').setAttribute('aria-pressed', String(set));
+    $('crumb').innerHTML = set ? '<b>Settings</b>' : '<b>Home</b>';
+    document.title = (set ? 'Settings - ' : '') + 'C.PKG Main';
+    if (set) renderSettings(); else renderApps();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+
+  $('themeBtn').addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme');
+    put(K.theme, cur === 'dark' ? 'light' : 'dark'); applyTheme();
+  });
+  $('themeSeg').addEventListener('click', function (e) { var t = e.target.closest('[data-th]'); if (t) { put(K.theme, t.getAttribute('data-th')); applyTheme(); } });
+  // [\u2190 \ub4a4\ub85c]: \ubc14\ub85c \uc804 \ud654\uba74 (Main \uc548\uc5d0\uc11c \uc654\uc73c\uba74 \ube0c\ub77c\uc6b0\uc800 \ub4a4\ub85c, \ubc14\ub85c \uc5f4\uc5c8\uc73c\uba74 \uccab \ud654\uba74)
+  var cameIn = false;
+  $('setBtn').addEventListener('click', function () { cameIn = !/^#\/settings/.test(location.hash); });
+  $('backBtn').addEventListener('click', function (e) { if (cameIn) { e.preventDefault(); cameIn = false; history.back(); } });
+  $('apps').addEventListener('click', function (e) { var a = e.target.closest('[data-app]'); if (a) count(a.getAttribute('data-app')); });
+  $('apps').addEventListener('auxclick', function (e) { var a = e.target.closest('[data-app]'); if (a && e.button === 1) count(a.getAttribute('data-app')); });
+  $('vSet').addEventListener('change', function (e) {
+    var t = e.target;
+    if (/^in(Mark|Org|Credit)$/.test(t.id)) {
+      put(K.brand, { mark: $('inMark').value.trim(), org: $('inOrg').value.trim(), credit: $('inCredit').value.trim() });
+      renderBrand(); renderSettings();
+    }
+  });
+  $('usageCsv').addEventListener('click', usageCsv);
+
+  applyTheme(); renderBrand();
+  if (linksBad) $('hint').textContent = 'APP_LINKS \ube14\ub85d\uc744 \uc77d\uc9c0 \ubabb\ud574 \uae30\ubcf8 \uc8fc\uc18c\ub97c \uc501\ub2c8\ub2e4. index.html \uc758 APP_LINKS \ub530\uc634\ud45c \u00b7 \uc27c\ud45c\ub97c \ud655\uc778\ud574 \uc8fc\uc138\uc694.';
+  var u = get(K.usage) || {}, h = u.home || [0, '']; u.home = [h[0] + 1, today()]; put(K.usage, u);
+  route();
+  window.__mainReady = Date.now();
+})();
+
+</script>
+</body>
+</html>
